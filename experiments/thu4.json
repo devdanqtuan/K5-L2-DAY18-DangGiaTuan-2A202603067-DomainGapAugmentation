@@ -1,0 +1,18 @@
+{
+  "note": "Từ thu2, thử augmentation nâng cao offline: đổi phong cách ảnh synth bằng FDA theo ảnh thật và dán thêm person, car cỡ nhỏ.",
+  "real": 1,
+  "synth": {
+    "count": 100
+  },
+  "augment": {},
+  "offline": {
+    "copies": 1,
+    "apply_to": "synth",
+    "style": "fda",
+    "paste_car": 2,
+    "paste_person": 3
+  },
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

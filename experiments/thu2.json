@@ -1,0 +1,12 @@
+{
+  "note": "Giảm số ảnh mô phỏng từ 200 xuống 100 so với thu1 để giảm lệch miền và xem AP50 lớp person có tăng lại không.",
+  "real": 1,
+  "synth": {
+    "count": 100
+  },
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}
