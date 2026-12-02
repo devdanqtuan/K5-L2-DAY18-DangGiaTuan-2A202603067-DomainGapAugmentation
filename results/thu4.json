@@ -1,0 +1,84 @@
+{
+  "name": "thu4",
+  "seed": 0,
+  "config": {
+    "note": "Từ thu2, thử augmentation nâng cao offline: đổi phong cách ảnh synth bằng FDA theo ảnh thật và dán thêm person, car cỡ nhỏ.",
+    "real": 1,
+    "synth": {
+      "count": 100
+    },
+    "augment": {},
+    "offline": {
+      "copies": 1,
+      "apply_to": "synth",
+      "style": "fda",
+      "paste_car": 2,
+      "paste_person": 3
+    },
+    "iterations": 400,
+    "imgsz": 480,
+    "freeze": 10
+  },
+  "train_images": {
+    "real": 30,
+    "synth": 100,
+    "augmented": 100
+  },
+  "device": "0",
+  "train_seconds": 82,
+  "labels": "a25cc9c021ba",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 22,
+        "tp": 11,
+        "fp": 11,
+        "ap50": 37.9,
+        "recall": 50.0,
+        "precision": 50.0
+      },
+      "car": {
+        "support": 100,
+        "tp": 62,
+        "fp": 11,
+        "ap50": 71.5,
+        "recall": 62.0,
+        "precision": 84.9
+      },
+      "all": {
+        "support": 122,
+        "tp": 73,
+        "fp": 22,
+        "ap50": 54.7,
+        "recall": 59.8,
+        "precision": 76.8
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 26,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "car": {
+        "support": 22,
+        "tp": 22,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "all": {
+        "support": 48,
+        "tp": 48,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "thu2",
+  "seed": 0,
+  "config": {
+    "note": "Giảm số ảnh mô phỏng từ 200 xuống 100 so với thu1 để giảm lệch miền và xem AP50 lớp person có tăng lại không.",
+    "real": 1,
+    "synth": {
+      "count": 100
+    },
+    "augment": {},
+    "offline": {},
+    "iterations": 400,
+    "imgsz": 480,
+    "freeze": 10
+  },
+  "train_images": {
+    "real": 30,
+    "synth": 100,
+    "augmented": 0
+  },
+  "device": "0",
+  "train_seconds": 95,
+  "labels": "a25cc9c021ba",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 22,
+        "tp": 9,
+        "fp": 8,
+        "ap50": 38.0,
+        "recall": 40.9,
+        "precision": 52.9
+      },
+      "car": {
+        "support": 100,
+        "tp": 59,
+        "fp": 17,
+        "ap50": 67.7,
+        "recall": 59.0,
+        "precision": 77.6
+      },
+      "all": {
+        "support": 122,
+        "tp": 68,
+        "fp": 25,
+        "ap50": 52.9,
+        "recall": 55.7,
+        "precision": 73.1
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 25,
+        "fp": 0,
+        "ap50": 96.2,
+        "recall": 96.2,
+        "precision": 100.0
+      },
+      "car": {
+        "support": 22,
+        "tp": 22,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "all": {
+        "support": 48,
+        "tp": 47,
+        "fp": 0,
+        "ap50": 98.1,
+        "recall": 97.9,
+        "precision": 100.0
+      }
+    }
+  }
+}

@@ -40,10 +40,45 @@ Nguyên nhân đến từ sự khác biệt rõ rệt giữa hai miền dữ li�
 
 > Với mỗi lượt, ghi giả thuyết, thay đổi, kết quả và quyết định cho lượt sau. Nêu cách lọc và số ảnh mô phỏng đã dùng. Dẫn ảnh để nhận xét vật thể và box sau biến đổi.
 
-…
+Trong các lượt thử nghiệm, toàn bộ ảnh thật `real_train` (30 ảnh) được giữ cố định (`real: 1`), lấy ảnh mô phỏng từ `data/images/synth/` theo thứ tự cố định của `seed=0` (chưa dùng tệp loại `synth_exclude.txt` hay bộ lọc thời tiết để quan sát thuần tác động của tỷ lệ trộn và phép biến đổi):
+
+1. **`thu1` (30 ảnh thật + 200 ảnh synth, không augmentation):**
+   - *Giả thuyết:* Bổ sung 200 ảnh mô phỏng giúp tăng số lượng mẫu xe và người đa dạng, từ đó nâng AP50 trên ảnh thật so với `real_only` (51.9).
+   - *Thay đổi:* Thêm `"synth": {"count": 200}` so với `real_only`.
+   - *Kết quả:* AP50 thật tăng nhẹ lên 53.5 (+1.6 điểm), trong đó `car` tăng mạnh từ 63.0 lên 70.6 nhưng `person` lại tụt từ 40.8 xuống 36.5.
+   - *Quyết định:* Lượng 200 ảnh synth gấp gần 7 lần ảnh thật khiến model thiên lệch theo phân bố synth đối với lớp `person`, nên ở lượt sau giảm số lượng synth xuống 100.
+
+2. **`thu2` (30 ảnh thật + 100 ảnh synth, không augmentation):**
+   - *Giả thuyết:* Giảm số ảnh mô phỏng từ 200 xuống 100 giúp giảm độ lệch miền và giúp AP50 lớp `person` phục hồi.
+   - *Thay đổi:* Đổi `synth.count` từ `200` xuống `100`.
+   - *Kết quả:* AP50 `person` nhích nhẹ từ 36.5 lên 38.0 nhưng `car` giảm từ 70.6 xuống 67.7, làm AP50 thật tổng thể còn 52.9 (thấp hơn `thu1` 0.6 điểm). Quan sát `results/thu2_batch.jpg`, các box vẫn bám đúng đối tượng trên cả ảnh thật (`r059.jpg`, `r046.jpg`) lẫn synth, nhưng nhiều ảnh CARLA có xe buýt lớn chiếm khung hình và ít người/xe nhỏ.
+   - *Quyết định:* Giữ mốc trộn `30+100` làm nền và bắt đầu thử các phép augmentation để tăng tính đa dạng mà không tăng thêm độ lệch miền.
+
+3. **`thu3` (30 ảnh thật + 100 ảnh synth + augmentation đơn giản `fliplr=0.5`):**
+   - *Giả thuyết:* Bật lật ngang ngẫu nhiên (`fliplr: 0.5`) phù hợp với hình học đường phố đối xứng trái-phải, giúp tăng đa dạng góc nhìn cho cả ảnh thật lẫn synth mà không làm méo đặc trưng ảnh thật.
+   - *Thay đổi:* Từ `thu2`, chỉ bật `"augment": {"fliplr": 0.5}`.
+   - *Kết quả:* AP50 thật tăng vọt lên **59.0** (+6.1 so với `thu2`, +7.1 so với `real_only`); `car` đạt 69.3, `person` nhảy từ 38.0 lên **48.6** và Recall tăng từ 55.7 lên **63.1**. Kiểm tra `results/thu3_batch.jpg` (ví dụ `train-s-01-0056.jpg`, `train-s-01-0030.jpg`, `val-s-02-0004.jpg`, chữ CARLA lật ngược) cho thấy vật thể rõ nét và box lật theo chính xác; trên `results/thu3_misses.jpg`, người đi bộ rõ và xe trung bình được phát hiện tốt, chỉ còn sót một số xe quá nhỏ ở xa hoặc bị che khuất (`r028.jpg`, `r029.jpg`).
+   - *Quyết định:* Xác nhận `fliplr=0.5` rất hiệu quả; tiếp tục thử thêm một nhánh augmentation nâng cao từ nền `thu2` để so sánh riêng hiệu quả chuyển phong cách và dán vật thể.
+
+4. **`thu4` (30 ảnh thật + 100 ảnh synth + 100 ảnh `offline` nâng cao: `fda` + `paste_car: 2` + `paste_person: 3`):**
+   - *Giả thuyết:* Áp dụng `style: "fda"` lên 100 ảnh synth (`apply_to: "synth"`, `copies: 1`) để mượn phân bố màu/ánh sáng từ `real_train`, kết hợp dán thêm xe và người cỡ nhỏ sẽ thu hẹp domain gap và cải thiện khả năng bắt vật thể nhỏ.
+   - *Thay đổi:* Từ `thu2`, thêm cấu hình `"offline"` tạo thêm 100 bản sao biến đổi từ 100 ảnh synth (tổng 230 ảnh train).
+   - *Kết quả:* AP50 thật đạt 54.7 (+1.8 so với `thu2`), trong đó `car` đạt mức cao nhất cả đợt là **71.5**, nhưng `person` chỉ đạt 37.9 (kém xa `thu3`). Soát `results/thu4_augmented.jpg` và `results/thu4_batch.jpg` (`train-s-02-0007_c1.jpg`, `train-s-01-0009_c1.jpg`, `train-s-03-0020_c1.jpg`), các xe và người dán thêm có box khớp đúng vị trí trên mặt đường; tuy nhiên ở các ảnh CARLA ban đêm hoặc sương mù, phép `fda` ghép tần số thấp từ ảnh thật ban ngày tạo ra các quầng sáng/mảng màu loang lổ làm giảm độ tương phản quanh đối tượng `person` nhỏ.
+   - *Quyết định:* Không giữ `fda` toàn phần cho ảnh đêm/sương mù; nếu mở rộng thêm lượt mới nên giữ `fliplr=0.5` của `thu3` làm nền và kết hợp lọc bỏ ảnh synth chỉ có xe buýt hoặc chỉ dán vật thể không dùng `fda`.
 
 ## 4. Kết quả và kết luận
 
 > Dán bảng từ `python scripts/lab.py compare`. Ghi cấu hình đã chọn, chênh lệch AP50 so với `real_only` và một giới hạn của việc chọn cấu hình trên cùng 24 ảnh thật.
 
-…
+| Thử nghiệm | Thật+Synth+Aug | Bước | imgsz | freeze | AP50 thật | car | person | Recall | Precision | AP50 synth |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| real_only | 30+0+0 | 400 | 480 | 10 | 51.9 | 63.0 | 40.8 | 58.2 | 74.0 | 83.2 |
+| synth_only | 0+448+0 | 400 | 480 | 10 | 41.7 | 54.7 | 28.7 | 37.7 | 83.6 | 100.0 |
+| thu3 | 30+100+0 | 400 | 480 | 10 | 59.0 | 69.3 | 48.6 | 63.1 | 73.3 | 98.1 |
+| thu4 | 30+100+100 | 400 | 480 | 10 | 54.7 | 71.5 | 37.9 | 59.8 | 76.8 | 100.0 |
+| thu1 | 30+200+0 | 400 | 480 | 10 | 53.5 | 70.6 | 36.5 | 59.0 | 75.8 | 100.0 |
+| thu2 | 30+100+0 | 400 | 480 | 10 | 52.9 | 67.7 | 38.0 | 55.7 | 73.1 | 98.1 |
+
+Dựa trên AP50 trên 24 ảnh thật `test_real`, cấu hình được chọn là **`thu3`** (`experiments/thu3.json`: `real=1`, `synth.count=100`, `augment.fliplr=0.5`) với AP50 thật đạt **59.0** (`car` 69.3, `person` 48.6, Recall 63.1%, Precision 73.3%). So với baseline `real_only` (AP50 thật 51.9), **`thu3` cải thiện +7.1 điểm AP50** (tăng đồng đều ở cả hai lớp: `car` +6.3 điểm và `person` +7.8 điểm), chứng tỏ việc trộn lượng vừa phải ảnh mô phỏng (100 ảnh) kết hợp phép lật ngang bảo toàn phân bố ảnh thật hiệu quả hơn hẳn việc dùng thuần ảnh mô phỏng hoặc biến đổi màu gây nhiễu nhân tạo.
+
+**Giới hạn của bằng chứng:** Việc đánh giá và chọn cấu hình lặp đi lặp lại trên cùng một tập `test_real` chỉ gồm 24 ảnh (tổng 122 đối tượng, riêng lớp `person` chỉ có 22 mẫu) khiến kết quả dễ chịu ảnh hưởng của phương sai lấy mẫu nhỏ và có nguy cơ chọn quá khớp (overfit) vào đặc thù của 24 ảnh này. Do đó mức tăng +7.1 điểm AP50 trên `test_real` chưa đảm bảo giữ nguyên biên độ khi đánh giá trên tập chấm riêng có bối cảnh, điều kiện ánh sáng và tỷ lệ người/xe khác biệt.
